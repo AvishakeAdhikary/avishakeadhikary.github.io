@@ -2,6 +2,7 @@
 
 import { Check, Copy, Send } from "lucide-react";
 import { useEffect, useState } from "react";
+import { PhoneReveal } from "./phone-reveal";
 
 function useKolkataTime() {
   const [now, setNow] = useState<string | null>(null);
@@ -87,6 +88,7 @@ export function ContactPanel({ email }: { email: string }) {
           <span className={awake ? "size-2 rounded-full bg-success" : "size-2 rounded-full bg-warning"} />
           {awake ? "Probably awake right now." : "Probably asleep right now, but email anyway."}
         </p>
+        <PhoneReveal />
       </aside>
     </div>
   );

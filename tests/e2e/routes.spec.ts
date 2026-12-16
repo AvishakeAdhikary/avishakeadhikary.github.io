@@ -1,4 +1,5 @@
 import { expect, hiddenContent, layoutProblems, ROUTES, scrollThrough, test, VIEWPORTS } from "./fixtures";
+import { checkSocialCard } from "../og.mjs";
 
 test.use({ site: { allow404: ["/does-not-exist/"] } });
 
@@ -29,4 +30,9 @@ test("the home page stays inside its performance budget", async ({ page, browser
   }));
   expect(dom).toBeLessThan(1500);
   expect(heap / 1048576).toBeLessThan(40);
+});
+
+test("every page has a social card", async ({ request, browserName }) => {
+  test.skip(browserName !== "chromium", "HTML check, browser-independent");
+  for (const route of ROUTES.filter((r) => !r.startsWith("/does-not-exist"))) await checkSocialCard(request, `.${route}`, { site: "https://avishakeadhikary.github.io" });
 });

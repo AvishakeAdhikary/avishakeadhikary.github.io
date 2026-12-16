@@ -307,7 +307,7 @@ export function VideoPlayer({
               if (video.current) video.current.playbackRate = next;
             }}
             className="h-8 cursor-lock rounded-md px-2 font-mono text-[0.7rem] text-white/80 hover:bg-white/10 hover:text-white"
-            aria-label={`Playback speed ${speed}x`}
+            aria-label={`Playback speed ${speed}×`}
           >
             {speed}×
           </button>

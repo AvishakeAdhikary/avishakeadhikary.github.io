@@ -1,20 +1,14 @@
 /**
- * Content model. Everything the site renders comes from src/content/*:
- * hand-curated facts (this folder) merged with synced data
- * (src/content/generated/*, written by scripts/).
+ * Content model. Everything the site renders comes from src/content/*: facts from the
+ * personal knowledge base (adapted in knowledge.ts), site-only curation (this folder) and
+ * synced data (src/content/generated/*, written by scripts/).
  */
 
 /** "YYYY-MM" month precision; `null` end means "present". */
 export type Month = `${number}-${number}`;
 
-export type RoleId =
-  | "minion"
-  | "bvb"
-  | "pts"
-  | "travarsa-2022"
-  | "travarsa-2020"
-  | "amity-mca"
-  | "amity-bca";
+/** Anchor key of a role or degree (`#ckpt-<id>`), see ROLE_KEYS in knowledge.ts. */
+export type RoleId = string;
 
 export interface Role {
   id: RoleId;
@@ -71,6 +65,7 @@ export interface ProjectLinks {
   live?: string;
   store?: string;
   docs?: string;
+  paper?: string;
 }
 
 export interface Project {
@@ -94,13 +89,9 @@ export interface Project {
   metrics?: { label: string; value: string }[];
   /** Matching GitHub repo name, for live stats. */
   repo?: string;
-  status?: "active" | "shipped" | "wip" | "archived";
-  /**
-   * `false` keeps a project unpublished: it stays in the source but gets no
-   * listing, link, page, cover, sitemap or search-index entry (it is dropped
-   * in getProjects(), so its route is never generated). Omitted = public.
-   */
-  public?: boolean;
+  status?: "active" | "shipped" | "wip" | "archived" | "scrapped";
+  /** Where it runs in production (drawn on the globe). */
+  deployments?: { provider: string; region: string }[];
 }
 
 /** Per-repo curation applied on top of synced GitHub data. */
@@ -142,13 +133,13 @@ export interface Publication {
   /** Index into authors of the site owner. */
   selfIndex: number;
   venue: string;
-  publisher: string;
+  publisher?: string;
   pages?: string;
   date: string;
   doi?: string;
   url: string;
   isbn?: string;
-  kind: "Book chapter" | "Conference paper";
+  kind: "Journal article" | "Book chapter" | "Conference paper" | "Preprint" | "Thesis";
   /** Title as it appears on Google Scholar, for citation matching. */
   scholarTitle: string;
 }

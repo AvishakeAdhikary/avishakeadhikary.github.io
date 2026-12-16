@@ -55,7 +55,9 @@ export function CommandMenu({ entries, email }: { entries: CommandEntry[]; email
         onPointerEnter={() => setLoaded(true)}
         data-sfx="none"
         className="group flex h-9 cursor-lock items-center gap-2 rounded-md border border-border px-3 text-sm text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
-        aria-label="Open command menu"
+        // The name contains the visible text (WCAG 2.5.3 Label in Name), so voice users can say what they see.
+        aria-label="Search ⌘K"
+        aria-keyshortcuts="Meta+K Control+K"
       >
         <Search className="size-3.5" />
         <span className="hidden xl:inline">Search</span>

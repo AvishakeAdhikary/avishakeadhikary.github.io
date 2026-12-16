@@ -2,6 +2,7 @@ import Link from "@/components/link";
 import { GitHubIcon, LinkedInIcon, ScholarIcon } from "@/components/icons/brand";
 import { profile } from "@/content/profile";
 import { NAV_ITEMS } from "./nav-items";
+import { CurrentYear } from "@/components/current-year";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
@@ -16,7 +17,7 @@ export function SiteFooter() {
             {profile.headline} in {profile.location.city}, India. Building AI that is useful, private and fast.
           </p>
           <p className="mt-4 font-hud text-[0.68rem] text-subtle-foreground">
-            © {year} {profile.name} · {profile.location.lat.toFixed(2)}°N {profile.location.lng.toFixed(2)}°E · IST
+            © <CurrentYear built={year} /> {profile.name} · {profile.location.lat.toFixed(2)}°N {profile.location.lng.toFixed(2)}°E · IST
           </p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-2 font-mono text-sm">

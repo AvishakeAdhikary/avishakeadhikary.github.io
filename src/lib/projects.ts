@@ -81,20 +81,18 @@ const month = (iso: string) => iso.slice(0, 7) as Project["start"];
 let cache: ResolvedProject[] | null = null;
 
 /**
- * Curated projects enriched with live GitHub stats, plus every other public,
- * non-fork repo from the monthly sync. Sorted: featured → active/recent →
- * stars.
+ * Curated projects (the knowledge base's public ones) enriched with live GitHub stats,
+ * plus every other public, non-fork repo from the monthly sync. Sorted: featured →
+ * active/recent → stars.
  */
 export function getProjects(): ResolvedProject[] {
   if (cache) return cache;
   const repos = new Map(github.repos.map((r) => [r.name, r]));
   const used = new Set<string>();
 
-  // Unpublished projects (`public: false`) never leave this function, so no
-  // page, route, cover, sitemap entry or search entry is generated for them.
-  const merged: ResolvedProject[] = curated
-    .filter((p) => p.public !== false)
-    .map((p) => {
+  // A project the knowledge base has not published is not in `curated` at all, so no
+  // page, route, cover, sitemap entry or search entry can exist for it.
+  const merged: ResolvedProject[] = curated.map((p) => {
       const r = p.repo ? repos.get(p.repo) : undefined;
       if (r) used.add(r.name);
       // A repo override can give a curated project its media; the project's own wins.

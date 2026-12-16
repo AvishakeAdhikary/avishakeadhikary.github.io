@@ -58,7 +58,7 @@ export function buildSearchIndex() {
       id: `paper-${i}`,
       title: p.title,
       url: "/research/",
-      text: `Publication: "${p.title}" by ${p.authors.join(", ")}. ${p.kind} in ${p.venue}, ${p.publisher}, ${p.date.slice(0, 4)}.`,
+      text: `Publication: "${p.title}" by ${p.authors.join(", ")}. ${p.kind} in ${p.venue}${p.publisher ? `, ${p.publisher}` : ""}, ${p.date.slice(0, 4)}.`,
     })),
     ...skillCategories.map((c) => ({
       id: `skills-${c.id}`,
@@ -114,7 +114,7 @@ export function buildSearchIndex() {
       role: p.roleId ?? null,
       stars: p.stats?.stars ?? null,
     })),
-    papers: publications.map((p) => ({ title: p.title, year: p.date.slice(0, 4), venue: p.publisher })),
+    papers: publications.map((p) => ({ title: p.title, year: p.date.slice(0, 4), venue: p.publisher ?? p.venue })),
     skills: skillCategories.map((c) => ({ id: c.id, title: c.title, items: c.skills.map((s) => s.name) })),
     bio: [profile.tagline, profile.summary, ...roles.map((r) => r.summary)].join(" "),
     docs,

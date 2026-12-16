@@ -1,0 +1,34 @@
+[
+  {
+    "location": "/*.webp",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/*.avif",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/*.jpg",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/*.jpeg",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/*.png",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/*.gif",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/*.heic",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/media/img/*",
+    "tdm-reservation": 1
+  }
+]

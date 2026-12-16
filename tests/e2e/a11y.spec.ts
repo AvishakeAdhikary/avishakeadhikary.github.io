@@ -30,7 +30,7 @@ test("open overlays have no accessibility violations", async ({ page }) => {
   await settled(page);
   expect(summary(await audit(page, "dialog[open]"))).toEqual([]);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Open command menu" }).click();
+  await page.getByRole("button", { name: "Search ⌘K" }).click();
   await expect(page.getByRole("dialog", { name: "Command menu" })).toBeVisible();
   await settled(page);
   expect(summary(await audit(page, "dialog[open]"))).toEqual([]);

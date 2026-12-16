@@ -1,10 +1,14 @@
 # Test, build and deploy the static site to GitHub Pages.
 #
 # Runs on every push to main, on manual dispatch, and monthly on a schedule.
-# Each run refreshes live data first (GitHub repos + Google Scholar), so the
-# deployed site is always current without anyone committing anything.
-# If a data source is down, the committed snapshot is used (the build never
-# fails because of it).
+# Facts about Avishake come from the personal knowledge base's approved public
+# export (npm run knowledge): fetched once in `check`, checksum-verified, and
+# handed to every later job as the `knowledge` artifact, so all jobs test the
+# same snapshot. If the export cannot be fetched or verified, the run fails and
+# the last deployment stays live. The knowledge base's publish workflow starts
+# this workflow whenever a file the site reads changes.
+# Each run also refreshes GitHub repos + Google Scholar; if either is down, the
+# committed snapshot of that data is used.
 #
 # Nothing deploys unless every gate is green:
 #   check   lint (zero warnings), types, unit tests, npm audit (zero findings)
@@ -38,12 +42,19 @@ jobs:
     name: Lint, types, unit tests, audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Fetch approved public knowledge
+        run: npm run knowledge
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: knowledge
+          path: src/content/knowledge
+          retention-days: 3
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:unit
@@ -54,32 +65,44 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
-      - uses: actions/configure-pages@v6
-      - uses: actions/cache@v6
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
           key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
           restore-keys: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
       - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: knowledge
+          path: .knowledge-snapshot
       - name: Sync live data (GitHub + Scholar)
         run: npm run sync
         env:
           GITHUB_TOKEN: ${{ secrets.PORTFOLIO_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
-      - run: npm run build
+      - name: Build (knowledge re-verified from the check job's snapshot)
+        run: npm run build
+        env:
+          PKB_SOURCE: .knowledge-snapshot
+          # Optional contact gate (phone reveal). Unset = the contact page has no phone section.
+          NEXT_PUBLIC_CONTACT_GATE_URL: ${{ vars.CONTACT_GATE_URL }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
       - name: Keep the export for the browser tests
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
           path: out
           retention-days: 3
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ./out
+          # /.well-known/tdmrep.json must ship; .git and .github are excluded regardless.
+          include-hidden-files: true
 
   e2e:
     name: E2E (${{ matrix.browser }})
@@ -90,16 +113,20 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
           path: out
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: knowledge
+          path: src/content/knowledge
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Virtual sound card and software GL (CI machines have neither)
         run: |
@@ -113,8 +140,11 @@ jobs:
         run: xvfb-run --auto-servernum -- npx playwright test --project=firefox --headed
       - if: matrix.browser != 'firefox'
         run: npx playwright test --project=${{ matrix.browser }}
+      # Performance budgets on a throttled CPU, after the suite so nothing competes for it.
+      - if: matrix.browser == 'chromium'
+        run: npx playwright test --project=lowspec
       - if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-${{ matrix.browser }}
           path: test-results
@@ -125,16 +155,22 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: knowledge
+          path: src/content/knowledge
+      - name: Résumé from the verified snapshot (next dev serves public/ directly)
+        run: node scripts/sync-knowledge.mjs --source src/content/knowledge --out .knowledge-check --copy v1/documents/resume.pdf=public/data/AvishakeAdhikaryResume.pdf
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --project=dev
       - if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-dev
           path: test-results
@@ -149,18 +185,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   live:
     name: Live smoke test
     needs: deploy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: knowledge
+          path: src/content/knowledge
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --project=live

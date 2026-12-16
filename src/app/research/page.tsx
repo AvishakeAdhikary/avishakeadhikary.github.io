@@ -73,10 +73,11 @@ export default function ResearchPage() {
                         ))}
                       </span>
                       <span className="mt-1 block text-sm text-subtle-foreground italic">
-                        {p.venue} · {p.publisher}
+                        {p.venue}
+                        {p.publisher ? ` · ${p.publisher}` : ""}
                         {p.pages ? `, pp. ${p.pages}` : ""}
                       </span>
-                      <span className="mt-1 block font-hud text-[0.7rem] text-subtle-foreground">{p.doi ? `doi:${p.doi}` : `ISBN ${p.isbn}`}</span>
+                      <span className="mt-1 block font-hud text-[0.7rem] text-subtle-foreground">{p.doi ? `doi:${p.doi}` : p.isbn ? `ISBN ${p.isbn}` : null}</span>
                     </span>
                     <ArrowUpRight className="hidden size-5 text-subtle-foreground group-hover:text-foreground sm:block" />
                   </a>

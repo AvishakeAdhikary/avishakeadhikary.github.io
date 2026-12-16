@@ -86,7 +86,7 @@ export function Walkthrough({ steps, onDone, onSkip, title }: { steps: WalkStep[
             </p>
           ) : null}
           <div className="mt-auto flex items-center justify-between gap-3 pt-6">
-            <Btn onClick={() => go(-1)} disabled={i === 0} aria-label="Previous step">
+            <Btn onClick={() => go(-1)} disabled={i === 0}>
               <ChevronLeft className="size-4" /> Back
             </Btn>
             <Btn variant="primary" onClick={() => (last ? onDone() : go(1))}>

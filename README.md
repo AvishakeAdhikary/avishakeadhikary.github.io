@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/banner.svg" alt="avishakeadhikary.github.io: The portfolio of Avishake Adhikary, and the source of the design language every other site follows." width="100%"></p>
+
 # avishakeadhikary.github.io
 
 The portfolio of **Avishake Adhikary**, Machine Learning Engineer (agentic AI, LLM

@@ -26,7 +26,7 @@ for (const vp of [VIEWPORTS[0], VIEWPORTS[2]]) {
       await page.goto("/about/");
       await page.waitForTimeout(600);
       const palette = page.getByRole("dialog", { name: "Command menu" });
-      await page.getByRole("button", { name: "Open command menu" }).click();
+      await page.getByRole("button", { name: "Search ⌘K" }).click();
       await expect(palette).toBeVisible();
       await page.keyboard.type("arcade");
       await expect(palette.getByRole("option", { name: /Arcade/ }).first()).toBeVisible();

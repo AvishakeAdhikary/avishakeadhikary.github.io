@@ -92,7 +92,7 @@ test.describe("music on by default", () => {
     await page.mouse.click(700, 500);
     await expect(page.locator('header button[aria-pressed="true"][data-music-control]')).toBeVisible();
     await page.waitForTimeout(2500);
-    await page.getByRole("button", { name: "Open command menu" }).click();
+    await page.getByRole("button", { name: "Search ⌘K" }).click();
     // The music bus (second gain the mixer creates) is ramped down under the effect, then swells back.
     type W = { __gains: GainNode[]; __ramps: { param: AudioParam; value: number }[] };
     const dips = () => page.evaluate(() => (window as unknown as W).__ramps.filter((r) => r.param === (window as unknown as W).__gains[1].gain).map((r) => r.value));

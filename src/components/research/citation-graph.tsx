@@ -8,7 +8,7 @@ const initialsOf = (full: string) => {
   const last = parts.pop() ?? "";
   return [...parts.map((p) => `${p[0]}.`), last].join(" ").toLowerCase();
 };
-const shortPublisher = (p: string) => (/wiley/i.test(p) ? "Wiley" : /crc|taylor/i.test(p) ? "CRC Press" : /apple/i.test(p) ? "Apple Academic" : /springer/i.test(p) ? "Springer" : p);
+const shortPublisher = (p: string) => (/wiley/i.test(p) ? "Wiley" : /crc|taylor/i.test(p) ? "CRC Press" : /apple/i.test(p) ? "Apple Academic" : /springer/i.test(p) ? "Springer" : /ijoscience/i.test(p) ? "IJOSCIENCE" : p);
 
 const W = 900;
 const H = 560;
@@ -80,7 +80,7 @@ export function CitationGraph() {
               {p.i + 1}
             </text>
             <text x={p.x} y={p.y + (p.y > me.y ? 32 : -18)} textAnchor="middle" className="fill-[var(--muted-foreground)] font-hud text-[11px]">
-              {p.p.date.slice(0, 4)} · {shortPublisher(p.p.publisher)}
+              {p.p.date.slice(0, 4)} · {shortPublisher(p.p.publisher ?? p.p.venue)}
             </text>
           </g>
         ))}

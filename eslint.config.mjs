@@ -10,6 +10,7 @@ const config = [
       "media/**",
       ".media-cache/**",
       "next-env.d.ts",
+      "tests/*.d.mts",
     ],
   },
   ...nextConfig,

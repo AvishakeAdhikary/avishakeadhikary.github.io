@@ -1,0 +1,23 @@
+{
+  "node": 24,
+  "deploy_workflow": "nextjs.yml",
+  "pins": {
+    "eslint": {
+      "major": 9,
+      "reason": "eslint-config-next 16.x plugins crash on ESLint 10"
+    },
+    "typescript": {
+      "major": 6,
+      "reason": "typescript-eslint does not support TypeScript 7 yet"
+    }
+  },
+  "gates": [
+    "npm run lint",
+    "npm run typecheck",
+    "npm run test:unit",
+    "npm run build",
+    "npx playwright install --with-deps chromium",
+    "npx playwright test --project=chromium",
+    "npx playwright test --project=lowspec"
+  ]
+}

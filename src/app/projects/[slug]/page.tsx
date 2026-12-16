@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, GitFork, Scale, Star } from "lucide-react";
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
@@ -19,15 +19,21 @@ export function generateStaticParams() {
   return getProjects().map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }, parent: ResolvingMetadata): Promise<Metadata> {
   const { slug } = await params;
   const p = getProject(slug);
   if (!p) return {};
+  // A page-level openGraph replaces the parent's, so keep the site's social card (Next's
+  // documented "extend parent metadata" pattern).
+  const prev = await parent;
+  const title = `${p.title} · Avishake Adhikary`;
+  const images = prev.openGraph?.images ?? [];
   return {
     title: p.title,
     description: `${p.tagline}. ${p.description}`.slice(0, 300),
     alternates: { canonical: `/projects/${p.slug}/` },
-    openGraph: { title: `${p.title} · Avishake Adhikary`, description: p.tagline },
+    openGraph: { title, description: p.tagline, images },
+    twitter: { card: "summary_large_image", title, description: p.tagline, images },
   };
 }
 

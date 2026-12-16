@@ -45,13 +45,13 @@ export function DiffusionImage({
         className={cn("size-full object-cover", imgClassName)}
       />
       {caption ? (
+        // Decorative: drawn by CSS so it never mixes into an enclosing control's visible label
+        // (axe label-content-name-mismatch counts aria-hidden text nodes).
         <figcaption
           aria-hidden
-          className="diffuse-step pointer-events-none absolute right-2 bottom-2 z-10 rounded bg-black/55 px-1.5 py-0.5 font-hud text-[0.6rem] tracking-wider text-white/75 uppercase backdrop-blur-sm"
-        >
-          {" "}
-          · seed {seed ?? seedOf(img.src)}
-        </figcaption>
+          data-seed={` · seed ${seed ?? seedOf(img.src)}`}
+          className="diffuse-step pointer-events-none absolute right-2 bottom-2 z-10 rounded bg-black/55 px-1.5 py-0.5 font-hud text-[0.6rem] tracking-wider text-white/75 uppercase backdrop-blur-sm after:content-[attr(data-seed)]"
+        />
       ) : null}
     </figure>
   );
