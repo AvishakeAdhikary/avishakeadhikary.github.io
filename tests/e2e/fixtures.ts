@@ -180,6 +180,10 @@ export async function settled(page: Page) {
 }
 
 export async function layoutProblems(page: Page, scope = "body") {
+  // Rest the pointer first. A headed browser (Firefox runs headed under xvfb in CI) keeps the real
+  // pointer wherever it was, often over a card, and a hover zoom clipped by its frame is the design,
+  // not overflow. Moving it away starts the zoom-out transition, which settled() then waits for.
+  await page.mouse.move(0, 0);
   // Measure settled layout: an entrance animation (e.g. a slide-in) is mid-flight, not overflow.
   await settled(page);
   return page.evaluate((sel) => {

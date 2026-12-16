@@ -20,6 +20,18 @@ for (const vp of VIEWPORTS) {
   });
 }
 
+// Regression: CI Firefox runs headed and its pointer rested on a project card, so the card's
+// hover zoom (clipped by its frame on purpose) was reported as overflow.
+test("a hovered card is measured at rest", async ({ page }) => {
+  await page.goto("/projects/", { waitUntil: "load" });
+  await scrollThrough(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const cover = page.locator("figure.diffuse").first();
+  await cover.scrollIntoViewIfNeeded();
+  await cover.hover({ force: true }); // the card's stretched link sits on top
+  expect(await layoutProblems(page)).toEqual([]);
+});
+
 test("the home page stays inside its performance budget", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "JS heap is only measurable in Chromium");
   await page.goto("/");
@@ -32,7 +44,9 @@ test("the home page stays inside its performance budget", async ({ page, browser
   expect(heap / 1048576).toBeLessThan(40);
 });
 
-test("every page has a social card", async ({ request, browserName }) => {
+test("every page has a social card", async ({ request, browserName }, info) => {
   test.skip(browserName !== "chromium", "HTML check, browser-independent");
+  // next dev points metadata at localhost by design; the card is checked on the real export.
+  test.skip(info.project.name === "dev", "social cards are checked on the production export");
   for (const route of ROUTES.filter((r) => !r.startsWith("/does-not-exist"))) await checkSocialCard(request, `.${route}`, { site: "https://avishakeadhikary.github.io" });
 });
