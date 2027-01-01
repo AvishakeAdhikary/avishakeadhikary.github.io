@@ -65,7 +65,7 @@
     "happy-dom": "^21.0.4",
     "heic-decode": "^2.1.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "playwright": "^1.66.0",
     "postcss": "^8.5.35",
     "sharp": "^0.35.6",
